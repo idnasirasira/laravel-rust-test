@@ -1,0 +1,23 @@
+{% extends "layouts.app" %}
+{% from "components.form.input" import input with context %}
+{% from "components.form.password" import password with context %}
+{% from "components.form.checkbox" import checkbox with context %}
+{% from "components.form.button" import button with context %}
+{% block title %}{{ trans("login.title") }} · {{ app_name }}{% endblock %}
+{% block content %}
+    <h1 class="text-3xl font-semibold tracking-tight">{{ trans("login.title") }}</h1>
+    <form class="mt-6 grid max-w-sm gap-4"
+          method="post"
+          action="{{ route('login::store') }}">
+        {{ csrf_field() }}
+        {{ input("email", trans('login.email'), type="email", autocomplete="username") }}
+        {{ password("password", trans('login.password'), autocomplete="current-password") }}
+        {{ checkbox("remember", trans('login.remember')) }}
+        {{ button(trans('login.submit')) }}
+    </form>
+    <p class="mt-6 text-sm text-stone-500">
+        {{ trans("login.no_account") }}
+        <a href="{{ route('register::show') }}"
+           class="font-medium text-stone-900 underline">{{ trans("login.register_link") }}</a>
+    </p>
+{% endblock %}

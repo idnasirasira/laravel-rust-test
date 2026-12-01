@@ -1,0 +1,37 @@
+{
+    "nav.menu": "Menu",
+    "nav.dashboard": "Dashboard",
+    "nav.logout": "Log out",
+    "nav.login": "Log in",
+    "nav.register": "Register",
+
+    "home.title": "Home",
+    "home.greeting": "Hello",
+    "home.intro": "Accounts are stored in the users table, then the session guard logs them in.",
+    "home.create_account": "Create account",
+    "home.login": "Log in",
+
+    "dashboard.title": "Dashboard",
+    "dashboard.signed_in_as": "You are signed in as",
+    "dashboard.note": "This page opens only after Authenticate lets the request through.",
+
+    "login.title": "Log in",
+    "login.email": "Email",
+    "login.password": "Password",
+    "login.remember": "Remember me",
+    "login.submit": "Log in",
+    "login.no_account": "Don't have an account?",
+    "login.register_link": "Register",
+
+    "register.title": "Register",
+    "register.name": "Name",
+    "register.email": "Email",
+    "register.password": "Password",
+    "register.confirm_password": "Confirm password",
+    "register.submit": "Create account",
+    "register.have_account": "Already have an account?",
+    "register.login_link": "Log in",
+
+    "password.show": "Show password",
+    "password.hide": "Hide"
+}

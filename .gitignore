@@ -1,0 +1,33 @@
+# Rust
+/target
+
+# Node and Vite
+/node_modules
+/public/hot
+/public/build
+
+# Environment: keep only the example
+.env
+.env.*
+!.env.example
+
+# Runtime storage: keep `storage/app` so the SQLite file has a folder to live in
+/storage/app/*
+!/storage/app/.gitkeep
+/storage/framework
+/storage/logs
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+
+# Editors and OS
+.idea/
+# Keep the shared editor settings, ignore the rest of `.vscode/`
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.swp
+.DS_Store

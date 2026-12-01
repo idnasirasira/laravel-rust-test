@@ -1,0 +1,20 @@
+{% extends "layouts.app" %}
+{% from "components.form.input" import input with context %}
+{% from "components.form.password" import password with context %}
+{% from "components.form.button" import button with context %}
+{% block title %}{{ trans("register.title") }} · {{ app_name }}{% endblock %}
+{% block content %}
+    <h1 class="text-3xl font-semibold tracking-tight">{{ trans("register.title") }}</h1>
+    <form class="mt-6 grid max-w-sm gap-4"
+          method="post"
+          action="{{ route('register::store') }}">
+        {{ csrf_field() }}
+        {{ input("name", trans('register.name'), autocomplete="name") }}
+        {{ input("email", trans('register.email'), type="email", autocomplete="email") }}
+        {{ password("password", trans('register.password'), autocomplete="new-password") }}
+        {{ input("password_confirmation", trans('register.confirm_password'), type="password", autocomplete="new-password") }}
+        {{ button(trans('register.submit')) }}
+    </form>
+    <p class="mt-6 text-sm text-stone-500">{{ trans("register.have_account") }} <a href="{{ route('login::show') }}"
+                                                                                   class="font-medium text-stone-900 underline">{{ trans("register.login_link") }}</a></p>
+{% endblock %}

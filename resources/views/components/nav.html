@@ -1,0 +1,37 @@
+{#
+    Navigation components. Import them with context, because they read the locale for `trans()`
+    and the shared `locales` list:
+
+        {% from "components.nav" import links, locale_switcher with context %}
+#}
+{# The header links. `mobile` stacks them for the small-screen menu. #}
+{% macro links(user, mobile=false) %}
+    {% set link = "block text-stone-600" if mobile else "text-stone-600 hover:text-stone-900" %}
+    {% if user %}
+        <a href="{{ route('dashboard::show') }}" class="{{ link }}">{{ trans("nav.dashboard") }}</a>
+        <form method="post" action="{{ route('logout') }}">
+            {{ csrf_field() }}
+            <button type="submit" class="{{ link }}">{{ trans("nav.logout") }}</button>
+        </form>
+    {% else %}
+        <a href="{{ route('login::show') }}" class="{{ link }}">{{ trans("nav.login") }}</a>
+        {% if mobile %}
+            <a href="{{ route('register::show') }}" class="block text-stone-900">{{ trans("nav.register") }}</a>
+        {% else %}
+            <a href="{{ route('register::show') }}"
+               class="rounded-md bg-stone-900 px-3 py-1.5 text-white hover:bg-stone-700">{{ trans("nav.register") }}</a>
+        {% endif %}
+    {% endif %}
+{% endmacro %}
+{# A link for each supported locale, from the shared `locales` list. The current one is bold. #}
+{% macro locale_switcher() %}
+    <div class="flex items-center gap-1.5 text-xs text-stone-500">
+        {% for code in locales %}
+            {% if not loop.first %}<span>/</span>{% endif %}
+            <a href="{{ route('locale::switch', code) }}"
+               lang="{{ code }}"
+               class="{% if locale == code %}font-semibold text-stone-900{% endif %} hover:text-stone-900"
+               {% if locale == code %}aria-current="true"{% endif %}>{{ code|upper }}</a>
+        {% endfor %}
+    </div>
+{% endmacro %}

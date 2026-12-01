@@ -1,0 +1,37 @@
+{
+    "nav.menu": "Menu",
+    "nav.dashboard": "Dasbor",
+    "nav.logout": "Keluar",
+    "nav.login": "Masuk",
+    "nav.register": "Daftar",
+
+    "home.title": "Beranda",
+    "home.greeting": "Halo",
+    "home.intro": "Akun disimpan di tabel users, lalu session guard yang login.",
+    "home.create_account": "Buat akun",
+    "home.login": "Masuk",
+
+    "dashboard.title": "Dasbor",
+    "dashboard.signed_in_as": "Kamu masuk sebagai",
+    "dashboard.note": "Halaman ini hanya kebuka setelah Authenticate melewatkan request.",
+
+    "login.title": "Masuk",
+    "login.email": "Email",
+    "login.password": "Password",
+    "login.remember": "Ingat saya",
+    "login.submit": "Masuk",
+    "login.no_account": "Belum punya akun?",
+    "login.register_link": "Daftar",
+
+    "register.title": "Daftar",
+    "register.name": "Nama",
+    "register.email": "Email",
+    "register.password": "Password",
+    "register.confirm_password": "Ulangi password",
+    "register.submit": "Buat akun",
+    "register.have_account": "Sudah punya akun?",
+    "register.login_link": "Masuk",
+
+    "password.show": "Lihat password",
+    "password.hide": "Sembunyikan"
+}
