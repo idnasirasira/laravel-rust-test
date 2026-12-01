@@ -1,7 +1,317 @@
 {% extends "layouts.app" %}
 {% block title %}{{ trans("dashboard.title") }} · {{ app_name }}{% endblock %}
 {% block content %}
-    <h1 class="text-3xl font-semibold tracking-tight">{{ trans("dashboard.title") }}</h1>
-    <p class="mt-3 text-stone-700">{{ trans("dashboard.signed_in_as") }} <span class="font-medium text-stone-900">{{ user.name }}</span> ({{ user.email }}).</p>
-    <p class="mt-2 text-sm text-stone-500">{{ trans("dashboard.note") }}</p>
+    <div x-data="{ showFilters: false }">
+        {# Masthead bar for the journal chronicle #}
+        <div class="flex flex-col justify-between gap-5 border-b border-ink/20 pb-7 sm:flex-row sm:items-end">
+            <div>
+                <p class="font-mono text-[11px] tracking-[0.16em] text-ink-muted uppercase">
+                    {{ today }} · {{ user.name }}
+                </p>
+                <h1 class="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
+                    {% if active_notebook %}
+                        <span class="inline-flex items-center gap-3">
+                            <span class="ink-dot-{{ active_notebook.accent }} inline-block size-3 rounded-full"></span>
+                            <span>{{ active_notebook.name }}</span>
+                        </span>
+                    {% elif filter_pinned %}
+                        {{ trans("dashboard.pinned_only") }}
+                    {% else %}
+                        {{ trans("dashboard.title") }}
+                    {% endif %}
+                </h1>
+                <p class="mt-1.5 text-sm text-ink-soft">
+                    {% if active_notebook and active_notebook.description %}
+                        {{ active_notebook.description }}
+                    {% else %}
+                        {{ trans("dashboard.subtitle") }}
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button"
+                        class="rounded-[3px] border border-rule-strong bg-sheet px-3.5 py-2 text-xs font-medium text-ink-soft hover:border-ink hover:text-ink lg:hidden cursor-pointer"
+                        @click="showFilters = !showFilters">
+                    {{ trans("dashboard.filters_toggle") }}
+                </button>
+                <a href="{{ route('entries::create', notebook=filter_notebook) if filter_notebook else route('entries::create') }}"
+                   class="inline-flex items-center gap-2 rounded-[3px] bg-ink px-4 py-2 text-sm font-medium text-sheet transition-colors hover:bg-vermilion">
+                    <span aria-hidden="true">+</span>
+                    <span>{{ trans("dashboard.write_new") }}</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-8 grid gap-10 lg:grid-cols-12">
+            {# Left Archival Index Rail #}
+            <aside class="space-y-8 lg:col-span-3 lg:block"
+                   :class="showFilters ? 'block' : 'hidden lg:block'">
+                {# Primary Views #}
+                <nav class="space-y-1 text-sm">
+                    <a href="{{ route('dashboard::show') }}"
+                       class="flex items-center justify-between rounded-[3px] px-2.5 py-1.5 transition-colors {% if not filter_notebook and not filter_pinned and not filter_mood and not filter_tag %}bg-well font-medium text-ink{% else %}text-ink-soft hover:bg-well/60 hover:text-ink{% endif %}">
+                        <span>{{ trans("dashboard.all_entries") }}</span>
+                        <span class="font-mono text-xs tabular-nums text-ink-muted">{{ stats.total_entries }}</span>
+                    </a>
+                    <a href="{{ route('dashboard::show', pinned='true') }}"
+                       class="flex items-center justify-between rounded-[3px] px-2.5 py-1.5 transition-colors {% if filter_pinned %}bg-well font-medium text-ink{% else %}text-ink-soft hover:bg-well/60 hover:text-ink{% endif %}">
+                        <span>{{ trans("dashboard.pinned_only") }}</span>
+                        <span class="font-mono text-xs tabular-nums text-ink-muted">{{ stats.pinned_count }}</span>
+                    </a>
+                </nav>
+
+                {# Notebooks Index #}
+                <div class="border-t border-rule pt-6">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-mono text-[10px] font-medium tracking-[0.16em] text-ink-muted uppercase">
+                            {{ trans("dashboard.notebooks_heading") }}
+                        </h2>
+                        <a href="{{ route('notebooks::index') }}"
+                           class="font-mono text-[11px] text-vermilion hover:underline underline-offset-4">
+                            {{ trans("dashboard.manage_notebooks") }}
+                        </a>
+                    </div>
+
+                    {% if notebooks %}
+                        <ul class="mt-3 space-y-1 text-sm">
+                            {% for nb in notebooks %}
+                                <li>
+                                    <a href="{{ route('dashboard::show', notebook=nb.id) }}"
+                                       class="flex items-center justify-between gap-2 rounded-[3px] px-2.5 py-1.5 transition-colors {% if filter_notebook == nb.id %}bg-well font-medium text-ink{% else %}text-ink-soft hover:bg-well/60 hover:text-ink{% endif %}">
+                                        <span class="flex min-w-0 items-center gap-2.5">
+                                            <span class="ink-dot-{{ nb.accent }} size-2 shrink-0 rounded-full"></span>
+                                            <span class="truncate">{{ nb.name }}</span>
+                                        </span>
+                                        <span class="font-mono text-xs tabular-nums text-ink-muted">{{ nb.entry_count }}</span>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="mt-3 text-xs text-ink-muted">
+                            <a href="{{ route('notebooks::index') }}" class="underline underline-offset-4 hover:text-ink">+ {{ trans("notebooks.create_submit") }}</a>
+                        </p>
+                    {% endif %}
+                </div>
+
+                {# Mood Filter #}
+                <div class="border-t border-rule pt-6">
+                    <h2 class="font-mono text-[10px] font-medium tracking-[0.16em] text-ink-muted uppercase">
+                        {{ trans("dashboard.moods_heading") }}
+                    </h2>
+                    <div class="mt-3 flex flex-wrap gap-1.5">
+                        {% for m in moods %}
+                            <a href="{{ route('dashboard::show', mood=m) }}"
+                               class="rounded-[3px] border px-2.5 py-1 text-xs transition-colors {% if filter_mood == m %}border-ink bg-ink text-sheet{% else %}border-rule bg-sheet text-ink-soft hover:border-ink-muted hover:text-ink{% endif %}">
+                                {{ trans("mood." ~ m) }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {# Tags Index #}
+                {% if popular_tags %}
+                    <div class="border-t border-rule pt-6">
+                        <h2 class="font-mono text-[10px] font-medium tracking-[0.16em] text-ink-muted uppercase">
+                            {{ trans("dashboard.tags_heading") }}
+                        </h2>
+                        <div class="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 font-mono text-xs">
+                            {% for t in popular_tags %}
+                                <a href="{{ route('dashboard::show', tag=t) }}"
+                                   class="{% if filter_tag == t %}font-medium text-vermilion underline underline-offset-4{% else %}text-ink-muted hover:text-ink{% endif %}">
+                                    #{{ t }}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {# Quiet Archival Ledger Summary #}
+                <div class="rounded-[4px] border border-rule bg-sheet p-4">
+                    <h2 class="font-mono text-[10px] font-medium tracking-[0.16em] text-ink-muted uppercase">
+                        {{ trans("dashboard.ledger_heading") }}
+                    </h2>
+                    <dl class="mt-3 space-y-2.5 text-sm">
+                        <div class="flex items-baseline justify-between border-b border-rule/70 pb-2">
+                            <dt class="text-ink-soft">{{ trans("dashboard.ledger_entries") }}</dt>
+                            <dd class="font-mono text-xs font-medium tabular-nums text-ink">{{ stats.total_entries }}</dd>
+                        </div>
+                        <div class="flex items-baseline justify-between border-b border-rule/70 pb-2">
+                            <dt class="text-ink-soft">{{ trans("dashboard.ledger_words") }}</dt>
+                            <dd class="font-mono text-xs font-medium tabular-nums text-ink">{{ stats.total_words }}</dd>
+                        </div>
+                        <div class="flex items-baseline justify-between">
+                            <dt class="text-ink-soft">{{ trans("dashboard.ledger_days") }}</dt>
+                            <dd class="font-mono text-xs font-medium tabular-nums text-ink">{{ stats.unique_days }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </aside>
+
+            {# Main Chronicle Column #}
+            <section class="lg:col-span-9">
+                {# Editorial Search Bar #}
+                <form method="get" action="{{ route('dashboard::show') }}" class="flex items-center gap-3 border-b border-rule-strong pb-3">
+                    {% if filter_notebook %}
+                        <input type="hidden" name="notebook" value="{{ filter_notebook }}">
+                    {% endif %}
+                    {% if filter_mood %}
+                        <input type="hidden" name="mood" value="{{ filter_mood }}">
+                    {% endif %}
+                    {% if filter_tag %}
+                        <input type="hidden" name="tag" value="{{ filter_tag }}">
+                    {% endif %}
+                    {% if filter_pinned %}
+                        <input type="hidden" name="pinned" value="true">
+                    {% endif %}
+
+                    <input type="search"
+                           name="q"
+                           value="{{ filter_q }}"
+                           placeholder="{{ trans('dashboard.search_placeholder') }}"
+                           class="w-full bg-transparent text-sm text-ink placeholder:text-ink-muted outline-none">
+                    <button type="submit"
+                            class="shrink-0 font-mono text-xs tracking-wider text-ink-soft uppercase hover:text-vermilion cursor-pointer">
+                        {{ trans("dashboard.search_submit") }}
+                    </button>
+                </form>
+
+                {# Active Filters Strip #}
+                {% if has_filters %}
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[3px] bg-well/70 px-3.5 py-2 text-xs">
+                        <div class="flex flex-wrap items-center gap-2 text-ink-soft">
+                            <span>{{ trans("dashboard.showing_filtered") }}:</span>
+                            {% if filter_q %}
+                                <span class="rounded-[2px] bg-sheet px-2 py-0.5 font-mono text-ink">“{{ filter_q }}”</span>
+                            {% endif %}
+                            {% if active_notebook %}
+                                <span class="ink-stamp-{{ active_notebook.accent }} rounded-[2px] border px-2 py-0.5">{{ active_notebook.name }}</span>
+                            {% endif %}
+                            {% if filter_mood %}
+                                <span class="rounded-[2px] bg-sheet px-2 py-0.5 text-ink">{{ trans("mood." ~ filter_mood) }}</span>
+                            {% endif %}
+                            {% if filter_tag %}
+                                <span class="rounded-[2px] bg-sheet px-2 py-0.5 font-mono text-ink">#{{ filter_tag }}</span>
+                            {% endif %}
+                            {% if filter_pinned %}
+                                <span class="rounded-[2px] bg-sheet px-2 py-0.5 text-vermilion">{{ trans("dashboard.pinned_only") }}</span>
+                            {% endif %}
+                            <span class="font-mono text-ink-muted">({{ entries|length }} {{ trans("dashboard.entries_count") }})</span>
+                        </div>
+                        <a href="{{ route('dashboard::show') }}"
+                           class="font-mono text-[11px] text-vermilion underline underline-offset-4 hover:text-vermilion-hover">
+                            {{ trans("dashboard.clear_filters") }}
+                        </a>
+                    </div>
+                {% endif %}
+
+                {# Chronological Journal Anthology Feed #}
+                {% if entries %}
+                    <div class="mt-6 divide-y divide-rule border-t border-b border-rule bg-sheet">
+                        {% for entry in entries %}
+                            <article class="group relative grid gap-4 px-5 py-6 transition-colors hover:bg-paper/45 sm:grid-cols-12 sm:gap-6 sm:px-7">
+                                {# Left Date Margin #}
+                                <div class="flex items-baseline gap-2.5 sm:col-span-3 sm:block sm:border-r sm:border-rule/70 sm:pr-5">
+                                    <div class="flex items-baseline gap-1.5 sm:block">
+                                        <span class="font-serif text-2xl leading-none tabular-nums text-ink">{{ entry.date_day }}</span>
+                                        <span class="font-mono text-[11px] tracking-widest text-ink-muted uppercase sm:mt-1 sm:block">
+                                            {{ entry.date_month }} {{ entry.date_year }}
+                                        </span>
+                                    </div>
+
+                                    <div class="mt-0 flex flex-wrap items-center gap-1.5 sm:mt-3">
+                                        {% if entry.notebook_name %}
+                                            <span class="ink-stamp-{{ entry.notebook_accent }} inline-flex items-center gap-1.5 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase">
+                                                <span class="ink-dot-{{ entry.notebook_accent }} size-1.5 rounded-full"></span>
+                                                {{ entry.notebook_name }}
+                                            </span>
+                                        {% else %}
+                                            <span class="font-mono text-[10px] tracking-wider text-ink-muted uppercase">
+                                                {{ trans("dashboard.uncategorized") }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    {% if entry.location %}
+                                        <p class="hidden truncate font-mono text-[11px] text-ink-muted sm:mt-2 sm:block">
+                                            {{ entry.location }}
+                                        </p>
+                                    {% endif %}
+                                </div>
+
+                                {# Right Content Body #}
+                                <div class="sm:col-span-9">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <h2 class="font-serif text-xl font-medium leading-snug text-ink sm:text-[1.4rem]">
+                                            <a href="{{ route('entries::show', entry.id) }}"
+                                               class="transition-colors group-hover:text-vermilion">
+                                                {{ entry.title }}
+                                            </a>
+                                        </h2>
+                                        {% if entry.is_pinned %}
+                                            <span class="shrink-0 rounded-[2px] border border-vermilion/30 bg-vermilion/8 px-2 py-0.5 font-mono text-[10px] tracking-wider text-vermilion uppercase">
+                                                {{ trans("dashboard.pinned_badge") }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    {% if entry.excerpt %}
+                                        <p class="mt-2 text-sm leading-relaxed text-ink-soft">
+                                            {{ entry.excerpt }}
+                                        </p>
+                                    {% endif %}
+
+                                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-ink-muted">
+                                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                            {% if entry.location %}
+                                                <span class="sm:hidden">{{ entry.location }}</span>
+                                            {% endif %}
+                                            {% if entry.mood %}
+                                                <span class="text-ink-soft">{{ trans("mood." ~ entry.mood) }}</span>
+                                            {% endif %}
+                                            {% for tag in entry.tags %}
+                                                <a href="{{ route('dashboard::show', tag=tag) }}"
+                                                   class="hover:text-vermilion">#{{ tag }}</a>
+                                            {% endfor %}
+                                        </div>
+                                        <span class="tabular-nums">
+                                            {{ entry.word_count }} {{ trans("dashboard.words_unit") }} · {{ entry.reading_minutes }} {{ trans("dashboard.min_read") }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {# Calm, literary empty state #}
+                    <div class="mt-8 rounded-[4px] border border-rule bg-sheet px-7 py-14 text-center sm:px-12">
+                        {% if has_filters %}
+                            <h2 class="font-serif text-2xl font-medium text-ink">{{ trans("dashboard.empty_filtered_title") }}</h2>
+                            <p class="mx-auto mt-2 max-w-md text-sm text-ink-soft">{{ trans("dashboard.empty_filtered_desc") }}</p>
+                            <div class="mt-6">
+                                <a href="{{ route('dashboard::show') }}"
+                                   class="inline-block rounded-[3px] border border-rule-strong px-4 py-2 text-sm font-medium text-ink hover:border-ink">
+                                    {{ trans("dashboard.clear_filters") }}
+                                </a>
+                            </div>
+                        {% else %}
+                            <p class="font-mono text-[11px] tracking-[0.18em] text-ink-muted uppercase">{{ today }}</p>
+                            <h2 class="mt-3 font-serif text-2xl font-medium text-ink sm:text-3xl">{{ trans("dashboard.empty_title") }}</h2>
+                            <p class="mx-auto mt-3 max-w-md font-serif text-base italic leading-relaxed text-ink-soft">
+                                “{{ trans("dashboard.empty_prompt") }}”
+                            </p>
+                            <div class="mt-7">
+                                <a href="{{ route('entries::create') }}"
+                                   class="inline-flex items-center gap-2 rounded-[3px] bg-ink px-5 py-2.5 text-sm font-medium text-sheet transition-colors hover:bg-vermilion">
+                                    <span>+</span>
+                                    <span>{{ trans("dashboard.empty_cta") }}</span>
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
 {% endblock %}

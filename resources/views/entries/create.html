@@ -1,0 +1,17 @@
+{% extends "layouts.app" %}
+{% block title %}{{ trans("entry.new_title") }} · {{ app_name }}{% endblock %}
+{% block content %}
+    {% set form_action = route('entries::store') %}
+    {% set form_method = "POST" %}
+    {% set cancel_url = route('dashboard::show') %}
+    {% set submit_label = trans("entry.save") %}
+    {% set initial_title = "" %}
+    {% set initial_body = "" %}
+    {% set initial_date = today %}
+    {% set initial_notebook_id = selected_notebook_id %}
+    {% set initial_location = "" %}
+    {% set initial_mood = "" %}
+    {% set initial_tags = "" %}
+    {% set initial_pinned = false %}
+    {% include "entries._form" %}
+{% endblock %}

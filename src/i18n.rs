@@ -20,10 +20,11 @@ fn load(config: &Config) -> HashMap<String, Catalog> {
     SUPPORTED_LOCALES
         .iter()
         .map(|locale| {
-            let catalog = fs::read_to_string(config.app.resource_path(format!("lang/{locale}.json")))
-                .ok()
-                .and_then(|text| serde_json::from_str::<Catalog>(&text).ok())
-                .unwrap_or_default();
+            let catalog =
+                fs::read_to_string(config.app.resource_path(format!("lang/{locale}.json")))
+                    .ok()
+                    .and_then(|text| serde_json::from_str::<Catalog>(&text).ok())
+                    .unwrap_or_default();
 
             ((*locale).to_owned(), catalog)
         })

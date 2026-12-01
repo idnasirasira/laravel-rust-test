@@ -1,0 +1,212 @@
+{#
+    Distraction-free Writing & Editing Studio form.
+    Expected context:
+      - form_action: route URL
+      - form_method: "POST" or "PUT"
+      - cancel_url: URL to return to
+      - submit_label: button text
+      - notebooks: list of NotebookSummary
+      - moods: list of mood slugs
+      - initial_title, initial_body, initial_date, initial_notebook_id,
+        initial_location, initial_mood, initial_tags, initial_pinned
+#}
+{% set title_val = old("title", initial_title) %}
+{% set body_val = old("body", initial_body) %}
+{% set date_val = old("entry_date", initial_date) %}
+{% set notebook_val = old("notebook_id", initial_notebook_id) %}
+{% set location_val = old("location", initial_location) %}
+{% set mood_val = old("mood", initial_mood) %}
+{% set tags_val = old("tags", initial_tags) %}
+{% set title_err = error("title") %}
+{% set body_err = error("body") %}
+
+<form method="post"
+      action="{{ form_action }}"
+      x-ref="form"
+      x-data="journalEditor({{ body_val|js }})"
+      @keydown="handleKeydown($event)"
+      class="mx-auto max-w-3xl">
+    {{ csrf_field() }}
+    {% if form_method != "POST" %}
+        <input type="hidden" name="_method" value="{{ form_method }}">
+    {% endif %}
+
+    {# Top Studio Toolbar #}
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <a href="{{ cancel_url }}"
+           class="font-mono text-xs text-ink-soft transition-colors hover:text-ink">
+            ← {{ trans("entry.back_to_journal") if form_method == "POST" else trans("entry.back_to_entry") }}
+        </a>
+
+        <div class="flex items-center gap-4">
+            <span class="hidden font-mono text-[11px] tabular-nums text-ink-muted sm:inline">
+                <span x-text="wordCount">0</span> {{ trans("dashboard.words_unit") }}
+                · <span x-text="readingMinutes">0</span> {{ trans("dashboard.min_read") }}
+            </span>
+
+            <div class="inline-flex rounded-[3px] border border-rule-strong bg-sheet p-0.5 text-xs">
+                <button type="button"
+                        @click="mode = 'write'"
+                        :class="mode === 'write' ? 'bg-ink text-sheet' : 'text-ink-soft hover:text-ink'"
+                        class="rounded-[2px] px-2.5 py-1 font-medium transition-colors cursor-pointer">
+                    {{ trans("entry.mode_write") }}
+                </button>
+                <button type="button"
+                        @click="mode = 'preview'"
+                        :class="mode === 'preview' ? 'bg-ink text-sheet' : 'text-ink-soft hover:text-ink'"
+                        class="rounded-[2px] px-2.5 py-1 font-medium transition-colors cursor-pointer">
+                    {{ trans("entry.mode_preview") }}
+                </button>
+            </div>
+
+            <button type="submit"
+                    class="rounded-[3px] bg-ink px-4 py-1.5 text-xs font-medium tracking-wide text-sheet transition-colors hover:bg-vermilion cursor-pointer">
+                {{ submit_label }}
+            </button>
+        </div>
+    </div>
+
+    {# The Stationery Sheet #}
+    <div class="rounded-[4px] border border-rule-strong bg-sheet">
+        {# Metadata Ledger Strip #}
+        <div class="grid gap-4 border-b border-rule bg-paper/45 px-6 py-4 sm:grid-cols-2 lg:grid-cols-4 sm:px-9">
+            <label class="grid gap-1">
+                <span class="font-mono text-[10px] tracking-widest text-ink-muted uppercase">{{ trans("entry.notebook_label") }}</span>
+                <select name="notebook_id"
+                        class="w-full border-b border-rule-strong bg-transparent py-1 text-sm text-ink outline-none focus:border-ink">
+                    <option value="">{{ trans("entry.notebook_none") }}</option>
+                    {% for nb in notebooks %}
+                        <option value="{{ nb.id }}" {% if notebook_val is not none and (notebook_val ~ '') == (nb.id ~ '') %}selected{% endif %}>
+                            {{ nb.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="grid gap-1">
+                <span class="font-mono text-[10px] tracking-widest text-ink-muted uppercase">{{ trans("entry.date_label") }}</span>
+                <input type="date"
+                       name="entry_date"
+                       value="{{ date_val }}"
+                       class="w-full border-b border-rule-strong bg-transparent py-1 font-mono text-xs text-ink outline-none focus:border-ink">
+            </label>
+
+            <label class="grid gap-1">
+                <span class="font-mono text-[10px] tracking-widest text-ink-muted uppercase">{{ trans("entry.location_label") }}</span>
+                <input type="text"
+                       name="location"
+                       value="{{ location_val }}"
+                       maxlength="120"
+                       placeholder="{{ trans('entry.location_placeholder') }}"
+                       class="w-full border-b border-rule-strong bg-transparent py-1 text-sm text-ink placeholder:text-ink-muted/70 outline-none focus:border-ink">
+            </label>
+
+            <label class="grid gap-1">
+                <span class="font-mono text-[10px] tracking-widest text-ink-muted uppercase">{{ trans("entry.mood_label") }}</span>
+                <select name="mood"
+                        class="w-full border-b border-rule-strong bg-transparent py-1 text-sm text-ink outline-none focus:border-ink">
+                    <option value="">{{ trans("entry.mood_none") }}</option>
+                    {% for m in moods %}
+                        <option value="{{ m }}" {% if mood_val == m %}selected{% endif %}>{{ trans("mood." ~ m) }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+
+        {# Title & Writing Area #}
+        <div class="px-6 py-7 sm:px-9 sm:py-9">
+            <div>
+                <input type="text"
+                       name="title"
+                       value="{{ title_val }}"
+                       required
+                       maxlength="180"
+                       placeholder="{{ trans('entry.title_placeholder') }}"
+                       class="w-full border-0 bg-transparent font-serif text-3xl font-medium tracking-tight text-ink placeholder:text-ink-muted/60 outline-none sm:text-[2.2rem]">
+                {% if title_err %}
+                    <p class="mt-1.5 text-xs text-vermilion">{{ title_err }}</p>
+                {% endif %}
+            </div>
+
+            {# Subtle Markdown Formatting Bar (only in Write mode) #}
+            <div x-show="mode === 'write'"
+                 class="mt-6 flex flex-wrap items-center gap-1 border-y border-rule py-2 font-mono text-xs text-ink-soft">
+                <button type="button" @click="prefixLine('## ')" title="Heading"
+                        class="rounded-[2px] px-2 py-1 hover:bg-well hover:text-ink cursor-pointer">H2</button>
+                <button type="button" @click="wrap('**', '**', 'teks')" title="Bold (⌘B)"
+                        class="rounded-[2px] px-2 py-1 font-bold hover:bg-well hover:text-ink cursor-pointer">B</button>
+                <button type="button" @click="wrap('*', '*', 'teks')" title="Italic (⌘I)"
+                        class="rounded-[2px] px-2 py-1 font-serif italic hover:bg-well hover:text-ink cursor-pointer">I</button>
+                <button type="button" @click="prefixLine('> ')" title="Quote"
+                        class="rounded-[2px] px-2 py-1 hover:bg-well hover:text-ink cursor-pointer">“”</button>
+                <button type="button" @click="prefixLine('- ')" title="Bullet list"
+                        class="rounded-[2px] px-2 py-1 hover:bg-well hover:text-ink cursor-pointer">• List</button>
+                <button type="button" @click="wrap('`', '`', 'code')" title="Inline code"
+                        class="rounded-[2px] px-2 py-1 hover:bg-well hover:text-ink cursor-pointer">&lt;/&gt;</button>
+                <button type="button" @click="wrap('\n```\n', '\n```\n', '// kode')" title="Code block"
+                        class="rounded-[2px] px-2 py-1 hover:bg-well hover:text-ink cursor-pointer">```</button>
+                <span class="ml-auto hidden text-[11px] text-ink-muted sm:inline">{{ trans("entry.shortcut_hint") }}</span>
+            </div>
+
+            {# Write Mode #}
+            <div x-show="mode === 'write'" class="mt-5">
+                <textarea name="body"
+                          x-ref="textarea"
+                          x-model="body"
+                          @input="autoGrow()"
+                          required
+                          rows="12"
+                          placeholder="{{ trans('entry.body_placeholder') }}"
+                          class="w-full resize-none border-0 bg-transparent text-[15.5px] leading-[1.85] text-ink placeholder:text-ink-muted/65 outline-none">{{ body_val }}</textarea>
+                {% if body_err %}
+                    <p class="mt-1.5 text-xs text-vermilion">{{ body_err }}</p>
+                {% endif %}
+            </div>
+
+            {# Preview Mode #}
+            <div x-show="mode === 'preview'" x-cloak class="mt-6 min-h-[340px] border-t border-rule pt-6">
+                <template x-if="previewHtml">
+                    <div class="journal-prose" x-html="previewHtml"></div>
+                </template>
+                <template x-if="!previewHtml">
+                    <p class="font-serif italic text-ink-muted">{{ trans("entry.preview_empty") }}</p>
+                </template>
+            </div>
+        </div>
+
+        {# Footer Strip: Tags, Pin, Submit #}
+        <div class="flex flex-col gap-4 border-t border-rule bg-paper/45 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-9">
+            <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+                <label class="flex flex-1 items-center gap-2 text-xs">
+                    <span class="font-mono text-[10px] tracking-widest text-ink-muted uppercase">{{ trans("entry.tags_label") }}</span>
+                    <input type="text"
+                           name="tags"
+                           value="{{ tags_val }}"
+                           maxlength="240"
+                           placeholder="{{ trans('entry.tags_placeholder') }}"
+                           class="w-full border-b border-rule-strong bg-transparent py-1 font-mono text-xs text-ink placeholder:text-ink-muted/70 outline-none focus:border-ink">
+                </label>
+
+                <label class="flex shrink-0 items-center gap-2 text-xs text-ink-soft cursor-pointer">
+                    <input type="checkbox"
+                           name="is_pinned"
+                           value="on"
+                           {% if initial_pinned %}checked{% endif %}
+                           class="size-3.5 rounded-[2px] border-rule-strong accent-vermilion">
+                    <span>{{ trans("entry.pin_label") }}</span>
+                </label>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-1 sm:pt-0">
+                <a href="{{ cancel_url }}"
+                   class="text-xs font-medium text-ink-soft hover:text-ink">
+                    {{ trans("entry.cancel") }}
+                </a>
+                <button type="submit"
+                        class="rounded-[3px] bg-ink px-4 py-2 text-xs font-medium tracking-wide text-sheet transition-colors hover:bg-vermilion cursor-pointer">
+                    {{ submit_label }}
+                </button>
+            </div>
+        </div>
+    </div>
+</form>

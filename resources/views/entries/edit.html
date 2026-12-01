@@ -1,0 +1,17 @@
+{% extends "layouts.app" %}
+{% block title %}{{ trans("entry.edit_title") }} · {{ entry.title }} · {{ app_name }}{% endblock %}
+{% block content %}
+    {% set form_action = route('entries::update', entry.id) %}
+    {% set form_method = "PUT" %}
+    {% set cancel_url = route('entries::show', entry.id) %}
+    {% set submit_label = trans("entry.update") %}
+    {% set initial_title = entry.title %}
+    {% set initial_body = entry.body %}
+    {% set initial_date = entry.entry_date %}
+    {% set initial_notebook_id = entry.notebook_id %}
+    {% set initial_location = entry.location or "" %}
+    {% set initial_mood = entry.mood or "" %}
+    {% set initial_tags = entry.tags or "" %}
+    {% set initial_pinned = entry.is_pinned %}
+    {% include "entries._form" %}
+{% endblock %}

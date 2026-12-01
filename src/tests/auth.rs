@@ -74,8 +74,11 @@ async fn registering_creates_a_user_and_logs_them_in(app: Application) {
         .assert_redirect_to_route(dashboard::show, ())
         .assert_authenticated();
 
-    app.assert_database_has("users", json!({ "name": "Aris", "email": "aris@example.test" }))
-        .await;
+    app.assert_database_has(
+        "users",
+        json!({ "name": "Aris", "email": "aris@example.test" }),
+    )
+    .await;
 }
 
 #[laravel::test(app = crate::tests::create)]
@@ -155,7 +158,10 @@ async fn logging_in_with_a_wrong_password_fails(app: Application) {
 
     app.post("/login")
         .from("/login")
-        .form([("email", "taylor@example.test"), ("password", "wrong-password")])
+        .form([
+            ("email", "taylor@example.test"),
+            ("password", "wrong-password"),
+        ])
         .await
         .assert_redirect_back_with_errors(&["email"])
         .assert_guest();

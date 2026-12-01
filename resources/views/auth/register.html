@@ -4,17 +4,30 @@
 {% from "components.form.button" import button with context %}
 {% block title %}{{ trans("register.title") }} · {{ app_name }}{% endblock %}
 {% block content %}
-    <h1 class="text-3xl font-semibold tracking-tight">{{ trans("register.title") }}</h1>
-    <form class="mt-6 grid max-w-sm gap-4"
-          method="post"
-          action="{{ route('register::store') }}">
-        {{ csrf_field() }}
-        {{ input("name", trans('register.name'), autocomplete="name") }}
-        {{ input("email", trans('register.email'), type="email", autocomplete="email") }}
-        {{ password("password", trans('register.password'), autocomplete="new-password") }}
-        {{ input("password_confirmation", trans('register.confirm_password'), type="password", autocomplete="new-password") }}
-        {{ button(trans('register.submit')) }}
-    </form>
-    <p class="mt-6 text-sm text-stone-500">{{ trans("register.have_account") }} <a href="{{ route('login::show') }}"
-                                                                                   class="font-medium text-stone-900 underline">{{ trans("register.login_link") }}</a></p>
+    <div class="mx-auto max-w-md pt-4">
+        <div class="rounded-[4px] border border-rule bg-sheet p-8 sm:p-10">
+            <p class="font-mono text-[11px] tracking-widest text-ink-muted uppercase">{{ app_name }}</p>
+            <h1 class="mt-2 font-serif text-3xl font-medium tracking-tight text-ink">{{ trans("register.title") }}</h1>
+            <p class="mt-1.5 text-sm text-ink-soft">{{ trans("register.subtitle") }}</p>
+
+            <form class="mt-7 grid gap-5"
+                  method="post"
+                  action="{{ route('register::store') }}">
+                {{ csrf_field() }}
+                {{ input("name", trans('register.name'), autocomplete="name") }}
+                {{ input("email", trans('register.email'), type="email", autocomplete="email") }}
+                {{ password("password", trans('register.password'), autocomplete="new-password") }}
+                {{ input("password_confirmation", trans('register.confirm_password'), type="password", autocomplete="new-password") }}
+                <div class="pt-1">
+                    {{ button(trans('register.submit'), attrs={"class": "w-full"}) }}
+                </div>
+            </form>
+
+            <p class="mt-7 border-t border-rule pt-5 text-sm text-ink-soft">
+                {{ trans("register.have_account") }}
+                <a href="{{ route('login::show') }}"
+                   class="font-medium text-vermilion underline underline-offset-4 hover:text-vermilion-hover">{{ trans("register.login_link") }}</a>
+            </p>
+        </div>
+    </div>
 {% endblock %}

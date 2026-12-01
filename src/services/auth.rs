@@ -31,11 +31,21 @@ pub async fn login(auth: &Auth<User>, credentials: Credentials) -> laravel::Resu
     Ok(())
 }
 
-/// Creates the account and logs it in.
+/// Creates the account, seeds starter notebooks, and logs it in.
 pub async fn register(auth: &Auth<User>, new_user: NewUser) -> laravel::Result<User> {
-    let NewUser { name, email, password } = new_user;
+    let NewUser {
+        name,
+        email,
+        password,
+    } = new_user;
 
-    let user = create!(User { name, email, password }).await?;
+    let user = create!(User {
+        name,
+        email,
+        password
+    })
+    .await?;
+    crate::services::journal::seed_starter_notebooks(user.id).await?;
     auth.login(&user).await?;
 
     Ok(user)

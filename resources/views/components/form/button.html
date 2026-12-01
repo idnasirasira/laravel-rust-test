@@ -1,13 +1,7 @@
-{#
-    A primary submit button. Import it with context, because it reads the `attrs` map:
-
-        {% from "components.form.button" import button with context %}
-#}
-
 {% macro button(label, type="submit", attrs=none) %}
     {% set field = attributes(attrs).merge({
             "type": type,
-            "class": "w-fit rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700",
+            "class": "inline-flex items-center justify-center rounded-[3px] bg-ink px-5 py-2.5 text-sm font-medium text-sheet transition-colors hover:bg-vermilion cursor-pointer",
         }) %}
     <button {{ field }}>{{ label }}</button>
 {% endmacro %}

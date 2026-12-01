@@ -34,7 +34,10 @@ pub async fn show(auth: Auth<User>) -> laravel::Result<View> {
     Ok(view("auth.register", data! { user }))
 }
 
-pub async fn store(auth: Auth<User>, Valid(form): Valid<RegisterForm>) -> laravel::Result<Redirect> {
+pub async fn store(
+    auth: Auth<User>,
+    Valid(form): Valid<RegisterForm>,
+) -> laravel::Result<Redirect> {
     auth_service::register(&auth, form.into()).await?;
 
     Ok(Redirect::route(dashboard::show, ()))

@@ -5,31 +5,60 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}{{ app_name }}{% endblock %}</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+              rel="stylesheet">
         {{ vite('resources/css/app.css', 'resources/js/app.js') }}
     </head>
-    <body class="min-h-screen bg-stone-50 text-stone-900 antialiased">
-        <header class="border-b border-stone-200 bg-white" x-data="{ open: false }">
-            <div class="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-4">
-                <a href="{{ route('home::show') }}"
-                   class="text-sm font-semibold tracking-tight">{{ app_name }}</a>
-                <div class="flex items-center gap-4 text-sm">
-                    <nav class="hidden items-center gap-4 sm:flex">
+    <body class="min-h-screen bg-paper text-ink antialiased selection:bg-vermilion/15">
+        <header class="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-xs" x-data="{ open: false }">
+            <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 sm:px-6">
+                <a href="{{ route('dashboard::show') if user else route('home::show') }}"
+                   class="group flex items-center gap-2.5">
+                    <span class="inline-flex size-6 items-center justify-center rounded-[3px] border border-vermilion/40 bg-vermilion/10 font-serif text-xs font-semibold italic text-vermilion transition-colors group-hover:bg-vermilion group-hover:text-sheet"
+                          aria-hidden="true">J</span>
+                    <span class="font-serif text-lg font-medium tracking-tight text-ink">{{ app_name }}</span>
+                </a>
+                <div class="flex items-center gap-5 text-sm">
+                    <nav class="hidden items-center gap-5 sm:flex">
                         {{ links(user) }}
                     </nav>
+                    <div class="hidden h-3.5 w-px bg-rule sm:block" aria-hidden="true"></div>
                     {{ locale_switcher() }}
                     <button type="button"
-                            class="text-stone-600 sm:hidden"
+                            class="rounded-[3px] border border-rule px-2.5 py-1 text-xs font-medium text-ink-soft hover:border-ink hover:text-ink sm:hidden"
                             @click="open = !open"
                             :aria-expanded="open">{{ trans("nav.menu") }}</button>
                 </div>
             </div>
             <nav x-show="open"
                  x-cloak
-                 class="space-y-3 border-t border-stone-200 px-4 py-3 text-sm sm:hidden">
+                 class="space-y-3 border-t border-rule bg-sheet px-5 py-4 text-sm sm:hidden">
                 {{ links(user, mobile=true) }}
             </nav>
         </header>
-        <main class="mx-auto max-w-3xl px-4 py-10">
+
+        {% set flash_key = session("flash_key") %}
+        {% if flash_key %}
+            <div class="mx-auto max-w-5xl px-5 pt-5 sm:px-6"
+                 x-data="{ visible: true }"
+                 x-show="visible"
+                 x-transition>
+                <div class="flex items-center justify-between gap-4 rounded-[4px] border border-rule-strong bg-sheet px-4 py-2.5 text-sm text-ink">
+                    <div class="flex items-center gap-2.5">
+                        <span class="inline-block size-2 rounded-full bg-vermilion" aria-hidden="true"></span>
+                        <span>{{ trans(flash_key) }}</span>
+                    </div>
+                    <button type="button"
+                            class="font-mono text-xs text-ink-muted hover:text-ink"
+                            @click="visible = false"
+                            aria-label="Close">×</button>
+                </div>
+            </div>
+        {% endif %}
+
+        <main class="{% block main_class %}mx-auto max-w-5xl px-5 py-10 sm:px-6{% endblock %}">
             {% block content %}{% endblock %}
         </main>
     </body>

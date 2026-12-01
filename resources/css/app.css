@@ -2,6 +2,241 @@
 
 @source "../views/**/*.html";
 
+@theme {
+    --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --color-paper: #F6F2EA;
+    --color-sheet: #FCFBF7;
+    --color-well: #EFEAE0;
+    --color-ink: #1C1917;
+    --color-ink-soft: #57524B;
+    --color-ink-muted: #8A8378;
+    --color-rule: #DFD8CA;
+    --color-rule-strong: #C5BCAE;
+    --color-vermilion: #9A3B26;
+    --color-vermilion-hover: #7E2E1D;
+}
+
+@layer base {
+    html {
+        font-family: var(--font-sans);
+        background-color: var(--color-paper);
+        color: var(--color-ink);
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background-color: var(--color-paper);
+        background-image: radial-gradient(rgba(28, 25, 23, 0.03) 1px, transparent 0);
+        background-size: 24px 24px;
+    }
+
+    ::selection {
+        background-color: rgba(154, 59, 38, 0.16);
+        color: var(--color-ink);
+    }
+}
+
 [x-cloak] {
     display: none !important;
+}
+
+/* Archival notebook ink dots and stamp badges */
+.ink-dot-forest     { background-color: #2D5A46; }
+.ink-dot-terracotta { background-color: #9A3B26; }
+.ink-dot-ochre      { background-color: #9A6B16; }
+.ink-dot-indigo     { background-color: #354C6E; }
+.ink-dot-plum       { background-color: #6E3A54; }
+.ink-dot-stone      { background-color: #635E57; }
+
+.ink-stamp-forest     { background-color: #E5EFEA; color: #224736; border-color: #C7DDD2; }
+.ink-stamp-terracotta { background-color: #F4E6E1; color: #7E2E1D; border-color: #E4C7BC; }
+.ink-stamp-ochre      { background-color: #F5EEDD; color: #744E0D; border-color: #E3D3B3; }
+.ink-stamp-indigo     { background-color: #E6ECF4; color: #273A57; border-color: #C9D5E6; }
+.ink-stamp-plum       { background-color: #F2E7ED; color: #542A3F; border-color: #DFC7D4; }
+.ink-stamp-stone      { background-color: #ECE7DF; color: #4A4640; border-color: #D7D0C5; }
+
+/* Ruled notebook margin for the editorial specimen card */
+.specimen-ruled {
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 31px,
+        rgba(223, 216, 202, 0.55) 31px,
+        rgba(223, 216, 202, 0.55) 32px
+    );
+}
+
+/* Literary long-form Markdown prose styling */
+.journal-prose {
+    color: var(--color-ink);
+    font-size: 1.0625rem;
+    line-height: 1.85;
+    word-break: break-word;
+}
+
+.journal-prose > * + * {
+    margin-top: 1.25rem;
+}
+
+/* Keep the author's own line breaks inside a paragraph, as a journal should. */
+.journal-prose p,
+.journal-prose li,
+.journal-prose blockquote {
+    white-space: pre-line;
+}
+
+.journal-prose h2 {
+    font-family: var(--font-serif);
+    font-size: 1.55rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+    margin-top: 2.25rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--color-rule);
+}
+
+.journal-prose h3 {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--color-ink);
+    margin-top: 1.75rem;
+}
+
+.journal-prose p {
+    color: #2A2623;
+}
+
+.journal-prose strong {
+    font-weight: 600;
+    color: var(--color-ink);
+}
+
+.journal-prose em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.08em;
+}
+
+.journal-prose blockquote {
+    border-left: 2px solid var(--color-vermilion);
+    padding: 0.25rem 0 0.25rem 1.25rem;
+    margin: 1.75rem 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: var(--color-ink-soft);
+}
+
+.journal-prose ul,
+.journal-prose ol {
+    padding-left: 1.4rem;
+    color: #2A2623;
+}
+
+.journal-prose ul {
+    list-style-type: disc;
+}
+
+.journal-prose ol {
+    list-style-type: decimal;
+}
+
+.journal-prose li + li {
+    margin-top: 0.45rem;
+}
+
+.journal-prose code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background-color: var(--color-well);
+    border: 1px solid var(--color-rule);
+    border-radius: 3px;
+    padding: 0.1rem 0.35rem;
+    color: var(--color-ink);
+}
+
+.journal-prose pre {
+    background-color: #201D1A;
+    color: #F3EFE7;
+    border-radius: 4px;
+    padding: 1.15rem 1.35rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.65;
+    border: 1px solid #35302B;
+}
+
+.journal-prose pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+}
+
+.journal-prose a {
+    color: var(--color-vermilion);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+}
+
+.journal-prose a:hover {
+    color: var(--color-vermilion-hover);
+}
+
+.journal-prose del {
+    color: var(--color-ink-muted);
+}
+
+.journal-prose ul:has(> li > input[type="checkbox"]) {
+    list-style: none;
+    padding-left: 0;
+}
+
+.journal-prose li > input[type="checkbox"] {
+    margin-right: 0.5rem;
+    accent-color: var(--color-vermilion);
+    vertical-align: middle;
+}
+
+.journal-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.journal-prose th,
+.journal-prose td {
+    border-bottom: 1px solid var(--color-rule);
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+.journal-prose th {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+    border-bottom-color: var(--color-rule-strong);
+}
+
+.journal-prose hr {
+    border: none;
+    border-top: 1px solid var(--color-rule);
+    margin: 2rem auto;
+    width: 40%;
 }

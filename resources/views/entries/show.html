@@ -1,0 +1,159 @@
+{% extends "layouts.app" %}
+{% block title %}{{ entry.title }} · {{ app_name }}{% endblock %}
+{% block content %}
+    <div class="mx-auto max-w-2xl" x-data="{ confirmDelete: false }">
+        {# Top Reading Bar #}
+        <div class="mb-7 flex flex-wrap items-center justify-between gap-4">
+            <a href="{{ route('dashboard::show') }}"
+               class="font-mono text-xs text-ink-soft transition-colors hover:text-ink">
+                ← {{ trans("entry.back_to_journal") }}
+            </a>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+                <form method="post" action="{{ route('entries::toggle_pin', entry.id) }}">
+                    {{ csrf_field() }}
+                    <button type="submit"
+                            class="rounded-[3px] border border-rule-strong bg-sheet px-2.5 py-1 font-medium text-ink-soft transition-colors hover:border-ink hover:text-ink cursor-pointer">
+                        {{ trans("entry.unpin") if entry.is_pinned else trans("entry.pin") }}
+                    </button>
+                </form>
+
+                <a href="{{ route('entries::edit', entry.id) }}"
+                   class="rounded-[3px] border border-rule-strong bg-sheet px-2.5 py-1 font-medium text-ink transition-colors hover:border-ink">
+                    {{ trans("entry.edit") }}
+                </a>
+
+                <button type="button"
+                        @click="confirmDelete = !confirmDelete"
+                        class="rounded-[3px] border border-rule-strong bg-sheet px-2.5 py-1 font-medium text-vermilion transition-colors hover:border-vermilion cursor-pointer">
+                    {{ trans("entry.delete") }}
+                </button>
+            </div>
+        </div>
+
+        {# Inline Delete Confirmation Banner (no jarring browser confirm()) #}
+        <div x-show="confirmDelete"
+             x-cloak
+             x-transition
+             class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[4px] border border-vermilion/40 bg-vermilion/8 px-5 py-3.5 text-sm">
+            <p class="font-medium text-ink">{{ trans("entry.confirm_delete") }}</p>
+            <div class="flex items-center gap-3 text-xs">
+                <button type="button"
+                        @click="confirmDelete = false"
+                        class="font-medium text-ink-soft hover:text-ink cursor-pointer">
+                    {{ trans("entry.cancel") }}
+                </button>
+                <form method="post" action="{{ route('entries::destroy', entry.id) }}">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="submit"
+                            class="rounded-[3px] bg-vermilion px-3 py-1.5 font-medium text-sheet hover:bg-vermilion-hover cursor-pointer">
+                        {{ trans("entry.confirm_delete_yes") }}
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {# Literary Reading Sheet #}
+        <article class="rounded-[4px] border border-rule bg-sheet px-6 py-9 sm:px-12 sm:py-12">
+            {# Dateline & Notebook Stamp #}
+            <header class="border-b border-rule pb-7">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        {% if notebook %}
+                            <a href="{{ route('dashboard::show', notebook=notebook.id) }}"
+                               class="ink-stamp-{{ notebook.accent }} inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-0.5 font-mono text-[11px] tracking-wider uppercase transition-opacity hover:opacity-80">
+                                <span class="ink-dot-{{ notebook.accent }} size-1.5 rounded-full"></span>
+                                {{ notebook.name }}
+                            </a>
+                        {% else %}
+                            <span class="font-mono text-[11px] tracking-wider text-ink-muted uppercase">
+                                {{ trans("dashboard.uncategorized") }}
+                            </span>
+                        {% endif %}
+
+                        {% if entry.is_pinned %}
+                            <span class="rounded-[2px] border border-vermilion/30 bg-vermilion/8 px-2 py-0.5 font-mono text-[10px] tracking-wider text-vermilion uppercase">
+                                {{ trans("dashboard.pinned_badge") }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <time class="font-mono text-xs tracking-wider text-ink-muted">
+                        {{ entry.entry_date|date("%d %b %Y") }}
+                    </time>
+                </div>
+
+                <h1 class="mt-5 font-serif text-3xl font-medium leading-[1.18] tracking-tight text-ink sm:text-[2.45rem]">
+                    {{ entry.title }}
+                </h1>
+
+                <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-ink-muted">
+                    {% if entry.location %}
+                        <span class="text-ink-soft">{{ entry.location }}</span>
+                        <span aria-hidden="true">·</span>
+                    {% endif %}
+                    {% if entry.mood %}
+                        <a href="{{ route('dashboard::show', mood=entry.mood) }}"
+                           class="text-ink-soft hover:text-vermilion">
+                            {{ trans("mood." ~ entry.mood) }}
+                        </a>
+                        <span aria-hidden="true">·</span>
+                    {% endif %}
+                    <span class="tabular-nums">{{ words }} {{ trans("dashboard.words_unit") }}</span>
+                    <span aria-hidden="true">·</span>
+                    <span class="tabular-nums">{{ reading_minutes }} {{ trans("dashboard.min_read") }}</span>
+                </div>
+            </header>
+
+            {# Rendered Safe Markdown Prose #}
+            <div class="journal-prose mt-8">
+                {{ body_html }}
+            </div>
+
+            {# Tags Footer #}
+            {% if tags %}
+                <footer class="mt-10 flex flex-wrap items-center gap-2 border-t border-rule pt-6 font-mono text-xs">
+                    {% for tag in tags %}
+                        <a href="{{ route('dashboard::show', tag=tag) }}"
+                           class="rounded-[2px] bg-well px-2.5 py-1 text-ink-soft transition-colors hover:bg-ink hover:text-sheet">
+                            #{{ tag }}
+                        </a>
+                    {% endfor %}
+                </footer>
+            {% endif %}
+        </article>
+
+        {# Book-Style Previous / Next Chronological Navigation #}
+        {% if older_entry or newer_entry %}
+            <nav class="mt-8 grid gap-4 border-t border-rule pt-6 sm:grid-cols-2">
+                <div>
+                    {% if older_entry %}
+                        <a href="{{ route('entries::show', older_entry.id) }}" class="group block">
+                            <span class="font-mono text-[10px] tracking-widest text-ink-muted uppercase">
+                                ← {{ trans("entry.older_entry") }}
+                            </span>
+                            <span class="mt-1 block font-serif text-base font-medium text-ink transition-colors group-hover:text-vermilion">
+                                {{ older_entry.title }}
+                            </span>
+                            <span class="mt-0.5 block font-mono text-[11px] text-ink-muted">{{ older_entry.entry_date }}</span>
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="sm:text-right">
+                    {% if newer_entry %}
+                        <a href="{{ route('entries::show', newer_entry.id) }}" class="group block">
+                            <span class="font-mono text-[10px] tracking-widest text-ink-muted uppercase">
+                                {{ trans("entry.newer_entry") }} →
+                            </span>
+                            <span class="mt-1 block font-serif text-base font-medium text-ink transition-colors group-hover:text-vermilion">
+                                {{ newer_entry.title }}
+                            </span>
+                            <span class="mt-0.5 block font-mono text-[11px] text-ink-muted">{{ newer_entry.entry_date }}</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </nav>
+        {% endif %}
+    </div>
+{% endblock %}

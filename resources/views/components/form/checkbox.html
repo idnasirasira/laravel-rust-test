@@ -1,19 +1,13 @@
-{#
-    A checkbox with its label. Import it with context, because it reads the `attrs` map:
-
-        {% from "components.form.checkbox" import checkbox with context %}
-#}
-
 {% macro checkbox(name, label, checked=false, attrs=none) %}
     {% set field = attributes(attrs).merge({
             "type": "checkbox",
             "name": name,
             "value": "on",
             "checked": checked,
-            "class": "size-4 rounded border-stone-300",
+            "class": "size-4 rounded-[2px] border-rule-strong accent-vermilion",
         }) %}
-    <label class="flex items-center gap-2 text-sm">
+    <label class="flex items-center gap-2.5 text-sm text-ink-soft cursor-pointer">
         <input {{ field }}>
-        {{ label }}
+        <span>{{ label }}</span>
     </label>
 {% endmacro %}

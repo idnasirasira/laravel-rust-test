@@ -1,13 +1,3 @@
-{#
-    A labelled field that refills its old value, except a `password`, which stays empty.
-    Import it with context, because it reads `old()`, `error()`, and the `attrs` map:
-
-        {% from "components.form.input" import input with context %}
-
-    Every component takes an optional `attrs` map of extra HTML attributes, such as
-    `attrs={"placeholder": "Name", "disabled": true, "data-x": "1"}`. A given `class` is added
-    to the component's own classes, and any other attribute replaces the component's default.
-#}
 {% from "components.form.styles" import field_class with context %}
 
 {% macro input(name, label, type="text", autocomplete=none, required=true, attrs=none) %}
@@ -23,8 +13,8 @@
             "class": field_class,
         }) %}
     <label class="grid gap-1.5 text-sm">
-        <span class="font-medium">{{ label }}</span>
+        <span class="text-xs font-medium tracking-wide text-ink-soft uppercase">{{ label }}</span>
         <input {{ field }}>
-        {% if invalid %}<span id="{{ name }}-error" class="text-red-700">{{ invalid }}</span>{% endif %}
+        {% if invalid %}<span id="{{ name }}-error" class="text-xs text-vermilion">{{ invalid }}</span>{% endif %}
     </label>
 {% endmacro %}
